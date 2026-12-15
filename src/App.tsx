@@ -1,21 +1,31 @@
-import { Routes, Route } from 'react-router'
-import Home from './pages/Home'
-import Login from './pages/Login'
-import Register from './pages/Register'
-import Profile from './pages/Profile'
-import PostDetail from './pages/PostDetail'
 
-function App() {
+import { Routes, Route } from 'react-router'
+
+import EstructuraGeneral from './components/layout'
+import Inicio from './pages/Home'
+import IniciarSesion from './pages/Login'
+import CrearCuenta from './pages/Register'
+import PerfilGamer from './pages/Profile'
+import DetallePublicacion from './pages/PostDetail'
+
+function Aplicacion() {
   return (
     <Routes>
-      <Route path="/" element={<Home />} />
-      <Route path="/login" element={<Login />} />
-      <Route path="/register" element={<Register />} />
-      <Route path="/profile" element={<Profile />} />
-      <Route path="/post/:id" element={<PostDetail />} />
-      <Route path="*" element={<h1>Página no encontrada</h1>} />
+      <Route element={<EstructuraGeneral />}>
+        <Route path="/" element={<Inicio />} />
+        <Route path="/login" element={<IniciarSesion />} />
+        <Route path="/register" element={<CrearCuenta />} />
+        <Route path="/profile" element={<PerfilGamer />} />
+        <Route path="/post/:id" element={<DetallePublicacion />} />
+      </Route>
+
+      <Route
+        path="*"
+        element={<h1 className="p-8 text-xl">Esta página no existe.</h1>}
+      />
     </Routes>
   )
 }
 
-export default App
+export default Aplicacion
+
