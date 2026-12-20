@@ -1,9 +1,83 @@
 
-import { Link } from 'react-router'
+import { useState, type FormEvent } from 'react'
+import { Link, useNavigate } from 'react-router'
 import CampoFormulario from '../components/CampoFormulario'
 import BotonPrimario from '../components/BotonPrimario'
+import { apiRequest } from '../services/api'
+
+type RegistroResponse = {
+  mensaje: string
+  usuario: {
+    id: string
+    nombre: string
+    email: string
+    emailVerificado: boolean
+  }
+}
 
 export default function CrearCuenta() {
+  const navigate = useNavigate()
+
+  const [nombre, setNombre] = useState('')
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [confirmPassword, setConfirmPassword] = useState('')
+  const [error, setError] = useState('')
+  const [cargando, setCargando] = useState(false)
+
+  async function manejarRegistro(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    setError('')
+
+    if (nombre.trim().length < 2 || nombre.trim().length > 60) {
+      setError('El nombre debe tener entre 2 y 60 caracteres.')
+      return
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      setError('Ingresá un correo electrónico válido.')
+      return
+    }
+
+    if (password.length < 8) {
+      setError('La contraseña debe tener al menos 8 caracteres.')
+      return
+    }
+
+    if (password !== confirmPassword) {
+      setError('Las contraseñas no coinciden.')
+      return
+    }
+
+    setCargando(true)
+
+    try {
+      const respuesta = await apiRequest<RegistroResponse>('/auth/register', {
+        method: 'POST',
+        body: JSON.stringify({
+          nombre: nombre.trim(),
+          email: email.trim(),
+          password,
+        }),
+      })
+
+      navigate('/verify-email', {
+        state: {
+          email: respuesta.usuario.email,
+          mensaje: respuesta.mensaje,
+        },
+      })
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : 'No se pudo crear la cuenta. Intentá nuevamente.',
+      )
+    } finally {
+      setCargando(false)
+    }
+  }
+
   return (
     <section
       aria-labelledby="titulo-registro"
@@ -14,10 +88,7 @@ export default function CrearCuenta() {
           GAMEPULSE AI
         </span>
 
-        <h1
-          id="titulo-registro"
-          className="text-3xl font-bold tracking-tight"
-        >
+        <h1 id="titulo-registro" className="text-3xl font-bold tracking-tight">
           Tu lugar está acá.
         </h1>
 
@@ -26,14 +97,21 @@ export default function CrearCuenta() {
         </p>
       </div>
 
-      <form className="space-y-5 rounded-2xl border border-[#202A32] bg-[#161D26] p-5 sm:p-8">
+      <form
+        onSubmit={manejarRegistro}
+        className="space-y-5 rounded-2xl border border-[#202A32] bg-[#161D26] p-5 sm:p-8"
+      >
         <CampoFormulario
           etiqueta="Nombre de usuario"
           id="nombre-usuario"
-          name="username"
+          name="nombre"
           type="text"
           autoComplete="username"
           placeholder="Tu nick gamer"
+          value={nombre}
+          onChange={(e) => setNombre(e.target.value)}
+          required
+          maxLength={60}
         />
 
         <CampoFormulario
@@ -43,6 +121,9 @@ export default function CrearCuenta() {
           type="email"
           autoComplete="email"
           placeholder="jugador@ejemplo.com"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          required
         />
 
         <CampoFormulario
@@ -52,6 +133,10 @@ export default function CrearCuenta() {
           type="password"
           autoComplete="new-password"
           placeholder="Creá una contraseña"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          required
+          minLength={8}
         />
 
         <CampoFormulario
@@ -61,10 +146,22 @@ export default function CrearCuenta() {
           type="password"
           autoComplete="new-password"
           placeholder="Repetí tu contraseña"
+          value={confirmPassword}
+          onChange={(e) => setConfirmPassword(e.target.value)}
+          required
         />
 
-        <BotonPrimario type="submit">
-          Crear mi cuenta
+        {error && (
+          <p
+            role="alert"
+            className="rounded-lg border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-400"
+          >
+            {error}
+          </p>
+        )}
+
+        <BotonPrimario type="submit" disabled={cargando}>
+          {cargando ? 'Creando cuenta...' : 'Crear mi cuenta'}
         </BotonPrimario>
 
         <p className="text-center text-sm text-[#91A3B5]">
@@ -80,4 +177,5 @@ export default function CrearCuenta() {
     </section>
   )
 }
+
 

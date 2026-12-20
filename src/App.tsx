@@ -1,6 +1,5 @@
-
 import { Routes, Route } from 'react-router'
-
+import VerificarEmail from './pages/VerifyEmail'
 import EstructuraGeneral from './components/layout'
 import Inicio from './pages/Home'
 import IniciarSesion from './pages/Login'
@@ -12,6 +11,7 @@ function Aplicacion() {
   return (
     <Routes>
       <Route element={<EstructuraGeneral />}>
+        <Route path="/verify-email" element={<VerificarEmail />} />
         <Route path="/" element={<Inicio />} />
         <Route path="/login" element={<IniciarSesion />} />
         <Route path="/register" element={<CrearCuenta />} />
