@@ -1,4 +1,3 @@
-
 import type { ButtonHTMLAttributes } from 'react'
 
 type BotonPrimarioProps = ButtonHTMLAttributes<HTMLButtonElement>
